@@ -16,7 +16,7 @@ The prototype reads a local ChEMBL 35 SQLite database, computes six RDKit molecu
 
 ## Data and evaluation limits
 
-The current query filters for nanomolar measurements and assay confidence, but does not enforce a single target and comparable IC50 measurements. It assigns activity labels at pIC50 ≥ 6. The prototype uses a random row split with seed 42, which can place repeated compounds or related scaffolds in both training and evaluation sets.
+The current query filters for nanomolar measurements and assay confidence. It does not restrict records to a single target or to the IC50 measurement type. The script applies an IC50-to-pIC50 conversion across the returned records and labels values at pIC50 ≥ 6 as active. The resulting labels cannot support a target-specific IC50 benchmark. The prototype uses a random row split with seed 42, which can place repeated compounds or related scaffolds in both training and evaluation sets.
 
 A receptor pocket and an independently embedded ligand have separate coordinate frames. The coordinate-distance heuristic in the legacy code provides no evidence of binding or pocket fit.
 
@@ -26,7 +26,7 @@ An end-to-end run from a clean checkout has yet to be verified. The repository d
 
 ## Next benchmark
 
-1. Record the ChEMBL release, target identifier, assay filters, measurement units, and relation filters.
+1. Record the ChEMBL release, target identifier, assay filters, the IC50 measurement type, units, and relation filters.
 2. Define how to handle replicate measurements and document the activity threshold.
 3. Compare XGBoost with a simple baseline on identical scaffold-held-out splits. Report dataset size, class balance, ROC-AUC and PR-AUC.
 4. Publish an evaluation figure from the verified run, along with the split manifest and configuration.
