@@ -1,25 +1,36 @@
 # Molecular Bioactivity Modelling with RDKit and XGBoost
 
-An exploratory cheminformatics project using ChEMBL bioactivity records, RDKit molecular features, and XGBoost classification.
+## Research question
 
-## Repository contents
+For a curated set of IC50 measurements against a single target, how well do molecular descriptors predict an activity threshold when evaluation uses chemical scaffolds held out from training?
+
+## Current implementation
+
+The prototype reads a local ChEMBL 35 SQLite database, computes six RDKit molecular descriptors, and trains an XGBoost classifier. Companion scripts contain earlier filtering and external ADMET experiments.
 
 | File | Purpose |
 | --- | --- |
-| [`xgboost_dd_version_1`](xgboost_dd_version_1) | Modelling prototype that queries a local ChEMBL 35 SQLite database and contains code for feature generation and classifier evaluation. |
-| [`ml_smilesfilter.py`](ml_smilesfilter.py) and [`lipin2.py`](lipin2.py) | Earlier molecule-screening experiments. |
-| [`admet_screen.py`](admet_screen.py) | Experimental ADMET filtering script that submits SMILES to an external service. |
+| [`xgboost_dd_version_1`](xgboost_dd_version_1) | Data extraction, descriptor calculation, and prototype model training |
+| [`ml_smilesfilter.py`](ml_smilesfilter.py), [`lipin2.py`](lipin2.py) | Earlier molecule-filtering experiments |
+| [`admet_screen.py`](admet_screen.py) | Experimental external ADMET lookup that sends input SMILES to a third-party service |
 
-## Inputs and limitations
+## Data and evaluation limits
 
-The modelling prototype expects a local ChEMBL 35 SQLite database. The scripts are development snapshots. A clean-install end-to-end run has yet to be verified. Assay selection and activity labels need an audit before the model can support a target-specific claim. Screening predictions are computational hypotheses.
+The current query filters for nanomolar measurements and assay confidence, but does not enforce a single target and comparable IC50 measurements. It assigns activity labels at pIC50 ≥ 6. The prototype uses a random row split with seed 42, which can place repeated compounds or related scaffolds in both training and evaluation sets.
 
-The older screening code includes a coordinate-distance heuristic. An isolated ligand conformer and a receptor pocket occupy independent coordinate frames until a pose is placed in the receptor frame. The resulting distance has no interpretation as a measure of binding or pocket fit.
+A receptor pocket and an independently embedded ligand have separate coordinate frames. The coordinate-distance heuristic in the legacy code provides no evidence of binding or pocket fit.
 
-## Reproducibility milestone
+## Reproducibility status
 
-Document the dataset query and activity labels, add a pinned environment and a small input fixture, and report performance on a held-out scaffold split against a simple baseline.
+An end-to-end run from a clean checkout has yet to be verified. The repository does not ship the ChEMBL database or model performance results.
+
+## Next benchmark
+
+1. Record the ChEMBL release, target identifier, assay filters, measurement units, and relation filters.
+2. Define how to handle replicate measurements and document the activity threshold.
+3. Compare XGBoost with a simple baseline on identical scaffold-held-out splits. Report dataset size, class balance, ROC-AUC and PR-AUC.
+4. Publish an evaluation figure from the verified run, along with the split manifest and configuration.
 
 ## License
 
-See [LICENSE](LICENSE).
+[Apache License 2.0](LICENSE)
